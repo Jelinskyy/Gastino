@@ -1,0 +1,73 @@
+﻿@using Gastino.Models
+@using Gastino.Client.Services
+@inject IGasStationService StationService
+
+@if (Station is null)
+{
+    <div class="text-muted p-3">
+        Kliknij marker stacji na mapie lub wybierz pozycję z listy, aby zobaczyć szczegóły.
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <h4 class="card-title">@Station.Name</h4>
+            <p class="text-muted mb-2">@Station.Address</p>
+
+            @if (Station.AverageRating is not null)
+            {
+                <p class="mb-3"><strong>Ocena:</strong> @Station.AverageRating.Value.ToString("0.0") / 5.0</p>
+            }
+
+            <h6>Ceny paliw</h6>
+            <table class="table table-sm mb-3">
+                <thead>
+                    <tr>
+                        <th>Paliwo</th>
+                        <th>Cena</th>
+                        <th>Źródło</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fuel in Station.FuelPrices)
+                    {
+                        <tr>
+                            <td>@fuel.FuelType</td>
+                            <td>@fuel.PricePerLiter.ToString("0.00") zł</td>
+                            <td><small class="text-muted">@fuel.Source</small></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <button class="btn btn-success btn-sm" @onclick="OnOpenReportModal">
+                    Raportuj cenę
+                </button>
+            </div>
+
+            <h6>Recenzje</h6>
+            @if (Station.Reviews.Count == 0)
+            {
+                <p class="text-muted small">Brak recenzji dla tej stacji.</p>
+            }
+            else
+            {
+                @foreach (var review in Station.Reviews)
+                {
+                    <div class="border-top pt-2 mt-2 small">
+                        <strong>@review.Author</strong> — @review.Rating.ToString("0.0")/5.0
+                        <div>@review.Comment</div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public GasStationDto? Station { get; set; }
+    [Parameter] public EventCallback OnOpenReportModal { get; set; }
+    [Parameter] public EventCallback OnDataChanged { get; set; }
+}

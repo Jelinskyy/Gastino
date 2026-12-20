@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>2f569392-7cd5-4a27-be91-b7331251335e</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Gastino.Models\Gastino.Models.csproj" />
+    <ProjectReference Include="..\Gastino.Server\Gastino.Server.csproj" />
+  </ItemGroup>
+
+</Project>

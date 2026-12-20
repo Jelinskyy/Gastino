@@ -1,0 +1,6 @@
+@Gastino.Server_HostAddress = http://localhost:5030
+
+GET {{Gastino.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

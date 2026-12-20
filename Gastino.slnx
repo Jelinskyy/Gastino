@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Gastino.Client/Gastino.Client.csproj" />
+  <Project Path="Gastino.Models/Gastino.Models.csproj" />
+  <Project Path="Gastino.PlacesSeeder/Gastino.PlacesSeeder.csproj" />
+  <Project Path="Gastino.Server/Gastino.Server.csproj" />
+</Solution>

@@ -1,0 +1,13 @@
+.page-wrapper {
+    background-color: #f8f9fa;
+}
+
+.navbar-brand {
+    letter-spacing: 0.2px;
+}
+
+@media (max-width: 768px) {
+    .navbar-text {
+        display: none;
+    }
+}

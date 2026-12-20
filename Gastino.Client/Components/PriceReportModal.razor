@@ -1,0 +1,70 @@
+﻿@using Gastino.Models
+@using Gastino.Client.Services
+@inject IGasStationService StationService
+
+@if (Station is not null)
+{
+    <div class="border rounded p-3 bg-light mt-3">
+        <h5>Raportuj cenę — @Station.Name</h5>
+
+        <EditForm Model="_model" OnValidSubmit="HandleSubmitAsync">
+            <DataAnnotationsValidator />
+
+            <div class="mb-2">
+                <label class="form-label">Rodzaj paliwa</label>
+                <InputSelect class="form-select" @bind-Value="_model.FuelType">
+                    <option value="PB95">PB95</option>
+                    <option value="PB98">PB98</option>
+                    <option value="ON">ON</option>
+                    <option value="LPG">LPG</option>
+                </InputSelect>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label">Cena za litr (PLN)</label>
+                <InputNumber class="form-control" step="0.01" @bind-Value="_model.PricePerLiter" />
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(_errorMessage))
+            {
+                <div class="text-danger small mb-2">@_errorMessage</div>
+            }
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm">Wyślij raport</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="OnCancel">Anuluj</button>
+            </div>
+        </EditForm>
+    </div>
+}
+
+@code {
+    [Parameter] public GasStationDto? Station { get; set; }
+    [Parameter] public EventCallback OnPriceReported { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private PriceReportRequest _model = new();
+    private string? _errorMessage;
+
+    protected override void OnParametersSet()
+    {
+        if (Station is not null)
+        {
+            _model = new PriceReportRequest { StationId = Station.Id };
+            _errorMessage = null;
+        }
+    }
+
+    private async Task HandleSubmitAsync()
+    {
+        var success = await StationService.ReportFuelPriceAsync(_model);
+        if (!success)
+        {
+            _errorMessage = "Podaj poprawną cenę w zakresie od 0,01 zł do 25,00 zł.";
+            return;
+        }
+
+        _errorMessage = null;
+        await OnPriceReported.InvokeAsync();
+    }
+}

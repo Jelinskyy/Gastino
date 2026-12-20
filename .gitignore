@@ -1,0 +1,28 @@
+# Build output
+**/bin/
+**/obj/
+**/out/
+**/publish/
+artifacts/
+
+# Visual Studio and IDE user state
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.slnLaunch.user
+
+# Test results and diagnostic output
+**/TestResults/
+*.trx
+*.log
+
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+**/appsettings.*.local.json
+**/secrets.local.json

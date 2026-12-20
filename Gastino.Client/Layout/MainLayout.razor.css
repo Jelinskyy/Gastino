@@ -1,13 +1,32 @@
-.page-wrapper {
-    background-color: #f8f9fa;
-}
-
-.navbar-brand {
-    letter-spacing: 0.2px;
-}
-
-@media (max-width: 768px) {
-    .navbar-text {
-        display: none;
+    .page-wrapper {
+        height: 100vh;
+        min-height: 0 !important;
+        background-color: #f8f9fa;
     }
-}
+
+    .page-wrapper > header,
+    .page-wrapper > footer {
+        flex-shrink: 0;
+    }
+
+    .page-wrapper > main {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .navbar-brand {
+        letter-spacing: 0.2px;
+    }
+
+    @media (max-width: 991.98px) {
+        .page-wrapper > main {
+            overflow-y: auto;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .navbar-text {
+            display: none;
+        }
+    }

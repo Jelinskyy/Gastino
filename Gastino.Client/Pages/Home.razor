@@ -50,17 +50,25 @@
                 else
                 {
                     <StationDetailsPanel Station="SelectedStation"
-                                         OnOpenReportModal="() => _isReporting = true"
+                                         OnOpenReportModal="OpenPriceReportModal"
+                                         OnOpenReviewModal="OpenReviewModal"
                                          OnDataChanged="ReloadStationsAsync" />
                 }
-            </div>
 
-            @if (_isReporting)
-            {
-                <PriceReportModal Station="SelectedStation"
-                                  OnPriceReported="OnPriceReportedAsync"
-                                  OnCancel="() => _isReporting = false" />
-            }
+                @if (_isReporting)
+                {
+                    <PriceReportModal Station="SelectedStation"
+                                      OnPriceReported="OnPriceReportedAsync"
+                                      OnCancel="() => _isReporting = false" />
+                }
+
+                @if (_isReviewing)
+                {
+                    <ReviewModal Station="SelectedStation"
+                                 OnReviewSubmitted="OnReviewSubmittedAsync"
+                                 OnCancel="() => _isReviewing = false" />
+                }
+            </div>
         </div>
     </div>
 </div>
@@ -69,6 +77,7 @@
     private List<GasStationDto> _stations = [];
     private GasStationDto? SelectedStation;
     private bool _isReporting;
+    private bool _isReviewing;
     private bool _showStationList;
     private DotNetObjectReference<Home>? _dotNetRef;
     private bool _mapInitialized;
@@ -111,6 +120,7 @@
     {
         SelectedStation = null;
         _isReporting = false;
+        _isReviewing = false;
         _showStationList = false;
         StateHasChanged();
     }
@@ -118,6 +128,7 @@
     private async Task SelectStationAsync(string stationId, bool focusMap)
     {
         _isReporting = false;
+        _isReviewing = false;
         _showStationList = false;
         SelectedStation = await StationService.GetStationByIdAsync(stationId);
 
@@ -130,9 +141,27 @@
         }
     }
 
+    private void OpenPriceReportModal()
+    {
+        _isReviewing = false;
+        _isReporting = true;
+    }
+
+    private void OpenReviewModal()
+    {
+        _isReporting = false;
+        _isReviewing = true;
+    }
+
     private async Task OnPriceReportedAsync()
     {
         _isReporting = false;
+        await ReloadStationsAsync();
+    }
+
+    private async Task OnReviewSubmittedAsync()
+    {
+        _isReviewing = false;
         await ReloadStationsAsync();
     }
 

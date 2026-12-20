@@ -43,4 +43,25 @@ public class StationsController(IStationServerService stationService) : Controll
 
         return Ok(new { message = "Cena została zaktualizowana." });
     }
+
+    [HttpPost("{id}/reviews")]
+    public async Task<IActionResult> SubmitReview(
+        string id,
+        [FromBody] ReviewRequest request,
+        CancellationToken ct)
+    {
+        var normalizedRequest = new ReviewRequest
+        {
+            StationId = id,
+            Author = request.Author,
+            Rating = request.Rating,
+            Comment = request.Comment
+        };
+        var (success, error) = await stationService.SubmitReviewAsync(normalizedRequest, ct);
+
+        if (!success)
+            return BadRequest(new { message = error });
+
+        return Ok(new { message = "Recenzja została dodana." });
+    }
 }

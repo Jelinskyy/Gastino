@@ -1,0 +1,73 @@
+@using Gastino.Models
+@using Gastino.Client.Services
+@inject IGasStationService StationService
+
+@if (Station is not null)
+{
+	<div class="border rounded p-3 bg-light mt-3">
+		<h5>Dodaj recenzję — @Station.Name</h5>
+
+		<EditForm Model="_model" OnValidSubmit="HandleSubmitAsync">
+			<DataAnnotationsValidator />
+
+			<div class="mb-2">
+				<label class="form-label">Imię lub nazwa autora</label>
+				<InputText class="form-control" maxlength="100" @bind-Value="_model.Author" />
+				<ValidationMessage For="() => _model.Author" />
+			</div>
+
+			<div class="mb-2">
+				<label class="form-label">Ocena</label>
+				<InputNumber class="form-control" min="1" max="5" step="0.5" @bind-Value="_model.Rating" />
+				<ValidationMessage For="() => _model.Rating" />
+			</div>
+
+			<div class="mb-2">
+				<label class="form-label">Treść recenzji</label>
+				<InputTextArea class="form-control" maxlength="1000" rows="3" @bind-Value="_model.Comment" />
+				<ValidationMessage For="() => _model.Comment" />
+			</div>
+
+			@if (!string.IsNullOrWhiteSpace(_errorMessage))
+			{
+				<div class="text-danger small mb-2">@_errorMessage</div>
+			}
+
+			<div class="d-flex gap-2">
+				<button type="submit" class="btn btn-success btn-sm">Wyślij recenzję</button>
+				<button type="button" class="btn btn-secondary btn-sm" @onclick="OnCancel">Anuluj</button>
+			</div>
+		</EditForm>
+	</div>
+}
+
+@code {
+	[Parameter] public GasStationDto? Station { get; set; }
+	[Parameter] public EventCallback OnReviewSubmitted { get; set; }
+	[Parameter] public EventCallback OnCancel { get; set; }
+
+	private ReviewRequest _model = new();
+	private string? _errorMessage;
+
+	protected override void OnParametersSet()
+	{
+		if (Station is not null)
+		{
+			_model = new ReviewRequest { StationId = Station.Id };
+			_errorMessage = null;
+		}
+	}
+
+	private async Task HandleSubmitAsync()
+	{
+		var success = await StationService.SubmitReviewAsync(_model);
+		if (!success)
+		{
+			_errorMessage = "Nie udało się dodać recenzji. Sprawdź dane i spróbuj ponownie.";
+			return;
+		}
+
+		_errorMessage = null;
+		await OnReviewSubmitted.InvokeAsync();
+	}
+}

@@ -42,8 +42,11 @@ else
             </table>
 
             <div class="d-flex flex-wrap gap-2 mb-3">
-                <button class="btn btn-success btn-sm" @onclick="OnOpenReportModal">
+                <button type="button" class="btn btn-success btn-sm" @onclick="OnOpenReportModal">
                     Raportuj cenę
+                </button>
+                <button type="button" class="btn btn-outline-success btn-sm" @onclick="OnOpenReviewModal">
+                    Dodaj recenzję
                 </button>
             </div>
 
@@ -69,5 +72,6 @@ else
 @code {
     [Parameter] public GasStationDto? Station { get; set; }
     [Parameter] public EventCallback OnOpenReportModal { get; set; }
+    [Parameter] public EventCallback OnOpenReviewModal { get; set; }
     [Parameter] public EventCallback OnDataChanged { get; set; }
 }

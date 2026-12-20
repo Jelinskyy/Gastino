@@ -7,5 +7,6 @@ namespace Gastino.Client.Services
         Task<List<GasStationDto>> GetStationsAsync();
         Task<GasStationDto?> GetStationByIdAsync(string id);
         Task<bool> ReportFuelPriceAsync(PriceReportRequest request);
+        Task<bool> SubmitReviewAsync(ReviewRequest request);
     }
 }

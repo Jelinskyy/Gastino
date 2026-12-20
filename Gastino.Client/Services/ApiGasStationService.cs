@@ -36,4 +36,15 @@ public class ApiGasStationService(HttpClient httpClient) : IGasStationService
 
         return response.IsSuccessStatusCode;
     }
+
+    public async Task<bool> SubmitReviewAsync(ReviewRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.StationId))
+            return false;
+
+        var url = $"api/stations/{Uri.EscapeDataString(request.StationId)}/reviews";
+        var response = await httpClient.PostAsJsonAsync(url, request);
+
+        return response.IsSuccessStatusCode;
+    }
 }

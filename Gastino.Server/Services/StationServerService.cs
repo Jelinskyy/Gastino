@@ -78,6 +78,41 @@ public class StationServerService(GastinoDbContext db) : IStationServerService
         return (true, null);
     }
 
+    public async Task<(bool Success, string? Error)> SubmitReviewAsync(
+        ReviewRequest request,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(request.StationId))
+            return (false, "Brak identyfikatora stacji.");
+
+        if (string.IsNullOrWhiteSpace(request.Author) || request.Author.Length > 100)
+            return (false, "Podaj autora recenzji (maksymalnie 100 znaków).");
+
+        if (!double.IsFinite(request.Rating) || request.Rating is < 1 or > 5)
+            return (false, "Ocena musi mieścić się w zakresie od 1 do 5.");
+
+        if (string.IsNullOrWhiteSpace(request.Comment) || request.Comment.Length > 1000)
+            return (false, "Treść recenzji jest wymagana i może mieć maksymalnie 1000 znaków.");
+
+        var station = await db.GasStations
+            .FirstOrDefaultAsync(s => s.Id == request.StationId, ct);
+
+        if (station is null)
+            return (false, "Nie znaleziono wskazanej stacji.");
+
+        db.Reviews.Add(new ReviewEntity
+        {
+            GasStationId = station.Id,
+            Author = request.Author.Trim(),
+            Rating = request.Rating,
+            Comment = request.Comment.Trim(),
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await db.SaveChangesAsync(ct);
+        return (true, null);
+    }
+
     private static GasStationDto MapToDto(GasStationEntity entity, string? fuelTypeFilter = null)
     {
         var prices = entity.FuelPrices

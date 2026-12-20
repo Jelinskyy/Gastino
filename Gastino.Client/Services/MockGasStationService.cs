@@ -71,4 +71,34 @@ public class MockGasStationService : IGasStationService
 
         return Task.FromResult(true);
     }
+
+    public Task<bool> SubmitReviewAsync(ReviewRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Author) || request.Author.Length > 100 ||
+            !double.IsFinite(request.Rating) || request.Rating is < 1 or > 5 ||
+            string.IsNullOrWhiteSpace(request.Comment) || request.Comment.Length > 1000)
+        {
+            return Task.FromResult(false);
+        }
+
+        var stationIndex = _stations.FindIndex(s => s.Id == request.StationId);
+        if (stationIndex < 0)
+            return Task.FromResult(false);
+
+        var station = _stations[stationIndex];
+        var reviews = station.Reviews.ToList();
+        reviews.Insert(0, new ReviewDto(
+            Author: request.Author.Trim(),
+            Rating: request.Rating,
+            Comment: request.Comment.Trim(),
+            CreatedAt: DateTime.UtcNow));
+
+        _stations[stationIndex] = station with
+        {
+            Reviews = reviews,
+            AverageRating = Math.Round(reviews.Average(review => review.Rating), 1)
+        };
+
+        return Task.FromResult(true);
+    }
 }

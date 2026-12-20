@@ -1,4 +1,4 @@
-using Gastino.Server.Data;
+using Gastino.Models.Data;
 using Gastino.Server.Services;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -38,14 +38,6 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference("/docs");
-}
-
-if (args.Contains("--seed", StringComparer.OrdinalIgnoreCase))
-{
-    await using var scope = app.Services.CreateAsyncScope();
-    var db = scope.ServiceProvider.GetRequiredService<GastinoDbContext>();
-    await DbSeeder.SeedAsync(db);
-    return;
 }
 
 app.UseHttpsRedirection(); 

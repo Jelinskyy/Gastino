@@ -1,7 +1,7 @@
 ﻿using Gastino.Models.GooglePlaces;
 using Gastino.PlacesSeeder.GooglePlaces;
 using Gastino.PlacesSeeder.Helpers;
-using Gastino.Server.Data;
+using Gastino.Models.Data;
 using Gastino.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -9,7 +9,7 @@ using Microsoft.Extensions.Configuration;
 //Wczytywanie konfiguracji z pliku appsettings.json
 var configuration = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
-    .AddJsonFile("appsettings.json", optional: true)
+    .AddJsonFile("appsettings.json", optional: false)
     .AddUserSecrets<Program>(optional: true)
     .AddEnvironmentVariables()
     .Build();
@@ -21,7 +21,8 @@ var options = configuration.GetSection("GooglePlaces").Get<GooglePlacesOptions>(
     ?? new GooglePlacesOptions();
 
 if (string.IsNullOrWhiteSpace(options.ApiKey))
-    throw new InvalidOperationException("Brak GooglePlaces:ApiKey w konfiguracji.");
+    throw new InvalidOperationException(
+        "Brak sekretu GooglePlaces:ApiKey. Ustaw go poleceniem: dotnet user-secrets set \"GooglePlaces:ApiKey\" \"<klucz-api>\" --project Gastino.PlacesSeeder\\Gastino.PlacesSeeder.csproj");
 
 // Generowanie punktów wyszukiwania
 var centers = GridGenerator.GenerateSearchCenters(
@@ -84,6 +85,11 @@ foreach (var center in centers)
 Console.Clear();
 ConsolePromptHelper.PrintUploadedSummary(uniquePlaces.Values.ToList());
 
+var seedReviews = ConsolePromptHelper.ConfirmContinuation(
+    "Czy dodać do nowych stacji przykładowe recenzje (3-5 na stację)?");
+var seedFuelPrices = ConsolePromptHelper.ConfirmContinuation(
+    "Czy dodać do nowych stacji przykładowe ceny paliw (3-5 na stację)?");
+
 if (!ConsolePromptHelper.ConfirmContinuation("Kontynuować zapis do bazy danych?"))
 {
     Console.WriteLine("Anulowano zapis do bazy danych. Wyjście z programu.");
@@ -103,6 +109,12 @@ foreach (var candidate in uniquePlaces.Values)
         Longitude = candidate.Location.Longitude,
         ExternalProviderId = candidate.Id
     };
+
+    if (seedReviews)
+        station.Reviews.AddRange(SampleDataGenerator.CreateReviews());
+
+    if (seedFuelPrices)
+        station.FuelPrices.AddRange(SampleDataGenerator.CreateFuelPrices());
 
     db.GasStations.Add(station);
     existingExternalIds.Add(candidate.Id);

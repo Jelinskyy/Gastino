@@ -1,5 +1,5 @@
-﻿using Gastino.Server.Data;
-using Gastino.Models;
+﻿using Gastino.Models;
+using Gastino.Models.Data;
 using Gastino.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,7 +8,7 @@ namespace Gastino.Server.Services;
 public class StationServerService(GastinoDbContext db) : IStationServerService
 {
     private static readonly HashSet<string> AllowedFuels =
-        new(StringComparer.OrdinalIgnoreCase) { "PB95", "PB98", "ON", "LPG" };
+        new(StringComparer.OrdinalIgnoreCase) { "PB95", "PB98", "ON", "ON+", "LPG" };
 
     public async Task<List<GasStationDto>> GetAllStationsAsync(string? fuelType = null, CancellationToken ct = default)
     {

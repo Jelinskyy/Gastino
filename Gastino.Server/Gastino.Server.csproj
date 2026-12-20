@@ -21,8 +21,4 @@
     <PackageReference Include="Scalar.AspNetCore" Version="3.4.3" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Data\Entities\" />
-  </ItemGroup>
-
 </Project>

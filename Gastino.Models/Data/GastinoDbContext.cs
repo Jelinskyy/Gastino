@@ -1,7 +1,7 @@
 ﻿using Gastino.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace Gastino.Server.Data;
+namespace Gastino.Models.Data;
 
 public class GastinoDbContext(DbContextOptions<GastinoDbContext> options) : DbContext(options)
 {

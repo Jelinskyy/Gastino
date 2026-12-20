@@ -109,6 +109,35 @@
     overflow-y: auto;
 }
 
+.station-list-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0.5rem;
+}
+
+.station-list-controls > div,
+.station-list-controls .form-select {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.station-list-controls .form-select {
+    width: 100%;
+}
+
+.station-list-data {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.45rem;
+    font-size: 0.875rem;
+}
+
+.station-list-rating strong {
+    color: #198754;
+}
+
 @media (max-width: 991.98px) {
     .home-layout {
         height: auto;

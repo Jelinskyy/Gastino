@@ -34,14 +34,58 @@
                 {
                     <div class="station-list">
                         <label class="form-label fw-semibold mb-1">Stacje w okolicy</label>
+                        <div class="station-list-controls mb-3">
+                            <div>
+                                <label for="station-fuel" class="form-label small mb-1">Paliwo</label>
+                                <select id="station-fuel" class="form-select form-select-sm" @bind="_selectedFuelType">
+                                    @foreach (var fuelType in FuelTypes)
+                                    {
+                                        <option value="@fuelType">@fuelType</option>
+                                    }
+                                </select>
+                            </div>
+                            <div>
+                                <label for="station-sort" class="form-label small mb-1">Sortuj według</label>
+                                <select id="station-sort" class="form-select form-select-sm" @bind="_sortOption">
+                                    <option value="name">Nazwy</option>
+                                    <option value="price">Ceny paliwa (od najniższej)</option>
+                                    <option value="rating">Oceny (od najwyższej)</option>
+                                    <option value="reviews">Liczby opinii</option>
+                                </select>
+                            </div>
+                        </div>
                         <div class="list-group">
-                            @foreach (var station in _stations)
+                            @foreach (var station in OrderedStations)
                             {
                                 <button type="button"
                                         class="list-group-item list-group-item-action @(SelectedStation?.Id == station.Id ? "list-group-item-success" : "")"
                                         @onclick="() => SelectStationAsync(station.Id, focusMap: true)">
                                     <div class="fw-semibold">@station.Name</div>
-                                    <small>@station.Address</small>
+                                    <small class="d-block text-muted">@station.Address</small>
+                                    <div class="station-list-data">
+                                        <span>
+                                            <span class="text-muted">@_selectedFuelType:</span>
+                                            @if (GetFuelPrice(station) is decimal price)
+                                            {
+                                                <strong>@price.ToString("0.00") zł/l</strong>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Brak danych</span>
+                                            }
+                                        </span>
+                                        <span class="station-list-rating">
+                                            @if (station.AverageRating is double rating)
+                                            {
+                                                <strong>★ @rating.ToString("0.0")</strong>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Brak ocen</span>
+                                            }
+                                            <small class="text-muted">· @station.Reviews.Count opinii</small>
+                                        </span>
+                                    </div>
                                 </button>
                             }
                         </div>
@@ -81,6 +125,29 @@
     private bool _showStationList;
     private DotNetObjectReference<Home>? _dotNetRef;
     private bool _mapInitialized;
+    private static readonly string[] FuelTypes = ["PB95", "PB98", "ON", "ON+", "LPG"];
+    private string _selectedFuelType = "PB95";
+    private string _sortOption = "name";
+
+    private IEnumerable<GasStationDto> OrderedStations => _sortOption switch
+    {
+        "price" => _stations
+            .OrderBy(station => GetFuelPrice(station) is null)
+            .ThenBy(station => GetFuelPrice(station) ?? decimal.MaxValue)
+            .ThenBy(station => station.Name),
+        "rating" => _stations
+            .OrderBy(station => station.AverageRating is null)
+            .ThenByDescending(station => station.AverageRating)
+            .ThenBy(station => station.Name),
+        "reviews" => _stations
+            .OrderByDescending(station => station.Reviews.Count)
+            .ThenBy(station => station.Name),
+        _ => _stations.OrderBy(station => station.Name)
+    };
+
+    private decimal? GetFuelPrice(GasStationDto station)
+        => station.FuelPrices.FirstOrDefault(price =>
+            string.Equals(price.FuelType, _selectedFuelType, StringComparison.OrdinalIgnoreCase))?.PricePerLiter;
 
     protected override async Task OnInitializedAsync()
     {

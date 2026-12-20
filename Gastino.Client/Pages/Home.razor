@@ -7,31 +7,53 @@
 
 <PageTitle>Interaktywna mapa stacji benzynowych</PageTitle>
 
-<div class="container-fluid py-3">
-    <div class="row g-3">
-        <div class="col-lg-8">
-            <div id="gas-map" style="height: 75vh; width: 100%;" class="rounded border"></div>
+<div class="container-fluid home-layout">
+    <div class="row g-3 mx-1 mx-md-2">
+        <div class="col-lg-8 map-column">
+            <div id="gas-map" class="rounded border"></div>
         </div>
 
-        <div class="col-lg-4">
-            <div class="mb-3">
-                <label class="form-label fw-semibold">Stacje w okolicy</label>
-                <div class="list-group">
-                    @foreach (var station in _stations)
-                    {
-                        <button type="button"
-                                class="list-group-item list-group-item-action @(SelectedStation?.Id == station.Id ? "active" : "")"
-                                @onclick="() => SelectStationAsync(station.Id, focusMap: true)">
-                            <div class="fw-semibold">@station.Name</div>
-                            <small>@station.Address</small>
-                        </button>
-                    }
-                </div>
+        <div class="col-lg-4 station-sidebar">
+            <div class="btn-group w-100 mt-4" role="group" aria-label="Widok panelu stacji">
+                <button type="button"
+                        class="btn @(!_showStationList ? "btn-success" : "btn-outline-success")"
+                        aria-pressed="@(!_showStationList)"
+                        @onclick="() => _showStationList = false">
+                    Szczeguły
+                </button>
+                <button type="button"
+                        class="btn @(_showStationList ? "btn-success" : "btn-outline-success")"
+                        aria-pressed="@_showStationList"
+                        @onclick="() => _showStationList = true">
+                    Lista stacji
+                </button>
             </div>
 
-            <StationDetailsPanel Station="SelectedStation"
-                                 OnOpenReportModal="() => _isReporting = true"
-                                 OnDataChanged="ReloadStationsAsync" />
+            <div class="station-panel-content mb-5">
+                @if (_showStationList)
+                {
+                    <div class="station-list">
+                        <label class="form-label fw-semibold mb-1">Stacje w okolicy</label>
+                        <div class="list-group">
+                            @foreach (var station in _stations)
+                            {
+                                <button type="button"
+                                        class="list-group-item list-group-item-action @(SelectedStation?.Id == station.Id ? "active" : "")"
+                                        @onclick="() => SelectStationAsync(station.Id, focusMap: true)">
+                                    <div class="fw-semibold">@station.Name</div>
+                                    <small>@station.Address</small>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <StationDetailsPanel Station="SelectedStation"
+                                         OnOpenReportModal="() => _isReporting = true"
+                                         OnDataChanged="ReloadStationsAsync" />
+                }
+            </div>
 
             @if (_isReporting)
             {
@@ -47,6 +69,7 @@
     private List<GasStationDto> _stations = [];
     private GasStationDto? SelectedStation;
     private bool _isReporting;
+    private bool _showStationList;
     private DotNetObjectReference<Home>? _dotNetRef;
     private bool _mapInitialized;
 
@@ -71,7 +94,7 @@
             var lat = initial?.Latitude ?? 54.3520;
             var lng = initial?.Longitude ?? 18.6466;
 
-            await MapInterop.InitMapAsync("gas-map", lat, lng, 12, _stations, _dotNetRef);
+            await MapInterop.InitMapAsync("gas-map", lat, lng, 12, _stations, _dotNetRef, initial?.Id);
             _mapInitialized = true;
         }
     }
@@ -83,14 +106,27 @@
         StateHasChanged();
     }
 
+    [JSInvokable]
+    public void OnStationSelectionCleared()
+    {
+        SelectedStation = null;
+        _isReporting = false;
+        _showStationList = false;
+        StateHasChanged();
+    }
+
     private async Task SelectStationAsync(string stationId, bool focusMap)
     {
         _isReporting = false;
+        _showStationList = false;
         SelectedStation = await StationService.GetStationByIdAsync(stationId);
 
         if (focusMap && SelectedStation is not null)
         {
-            await MapInterop.FocusStationAsync(SelectedStation.Latitude, SelectedStation.Longitude);
+            await MapInterop.FocusStationAsync(
+                SelectedStation.Latitude,
+                SelectedStation.Longitude,
+                stationId: SelectedStation.Id);
         }
     }
 

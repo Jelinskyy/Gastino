@@ -1,0 +1,123 @@
+.home-layout {
+    height: 100%;
+    min-height: 0;
+}
+
+.home-layout > .row {
+    height: 105%;
+    min-height: 0;
+}
+
+.map-column {
+    min-height: 0;
+}
+
+#gas-map {
+    height: 100%;
+    width: 100%;
+}
+
+.station-info-window {
+    min-width: 220px;
+    max-width: 280px;
+    color: #212529;
+    font-family: inherit;
+}
+
+.station-info-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.65rem;
+}
+
+.station-info-name {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.station-info-address {
+    margin-top: 0.2rem;
+    color: #6c757d;
+    font-size: 0.82rem;
+}
+
+.station-info-rating {
+    flex: 0 0 auto;
+    border-radius: 999px;
+    background: #198754;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.25rem 0.55rem;
+}
+
+.station-info-rating span {
+    color: #ffd43b;
+}
+
+.station-info-no-rating {
+    background: #6c757d;
+}
+
+.station-info-prices {
+    border-top: 1px solid #dee2e6;
+    padding-top: 0.45rem;
+}
+
+.station-info-fuel {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.12rem 0;
+    font-size: 0.88rem;
+}
+
+.station-info-empty {
+    border-top: 1px solid #dee2e6;
+    padding-top: 0.55rem;
+    color: #6c757d;
+    font-size: 0.82rem;
+}
+
+.station-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+}
+
+.station-panel-content {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.station-list {
+    min-height: 100%;
+}
+
+.station-list .list-group {
+    overflow-y: auto;
+}
+
+@media (max-width: 991.98px) {
+    .home-layout {
+        height: auto;
+        min-height: 100%;
+    }
+
+    .home-layout > .row {
+        height: auto;
+    }
+
+    .map-column {
+        height: 60vh;
+    }
+
+    .station-sidebar {
+        height: 75vh;
+    }
+}
